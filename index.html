@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joyride Universal Agency | Premium Transport Kenya</title>
+    <meta name="description" content="Luxury car hire, taxi services, airport transfers, and tours across Kisumu, Nairobi, and Mombasa, Kenya.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy:   '#0D1B2A',
+                        gold:   '#D4AF37',
+                        silver: '#C0C0C0',
+                        dark:   '#000000',
+                    },
+                    fontFamily: {
+                        serif:   ['"Times New Roman"', 'Times', 'serif'],
+                        script:  ['"Alex Brush"', 'cursive'],
+                        heading: ['"Permanent Marker"', 'cursive'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Permanent+Marker&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        /* ── Base ─────────────────────────────────────── */
+        body {
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 0%, #0D1B2A 0%, #000 70%);
+        }
+
+        /* ── Glassmorphism ────────────────────────────── */
+        .glass-nav {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        /* FIX: Split glass-card into base + hover-lift modifier
+           so icon circles don't jump on hover */
+        .glass-card {
+            background: rgba(13, 27, 42, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Only cards that SHOULD lift get card-hover */
+        .card-hover:hover {
+            transform: translateY(-8px);
+            border-color: rgba(212, 175, 55, 0.5);
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.15);
+        }
+
+        /* Icon circles get a subtle border glow instead */
+        .icon-circle:hover {
+            border-color: rgba(212, 175, 55, 0.6) !important;
+            box-shadow: 0 0 16px rgba(212, 175, 55, 0.2);
+        }
+
+        .glass-input {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        .glass-input:focus {
+            outline: none;
+            border-color: #D4AF37;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* ── Typography ──────────────────────────────── */
+        .text-gradient {
+            background: linear-gradient(to right, #C0C0C0, #D4AF37, #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ── Hero ────────────────────────────────────── */
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: url('https://images.unsplash.com/photo-1563720223185-11003d516935?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+            opacity: 0.4;
+            z-index: 0;
+        }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, #000 100%);
+            z-index: 0;
+        }
+
+        /* ── Scrollbar ───────────────────────────────── */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #0D1B2A; border-radius: 4px; border: 1px solid #D4AF37; }
+        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+
+        /* ── Select arrows ───────────────────────────── */
+        select.glass-input { appearance: none; background-color: rgba(0, 0, 0, 0.6); }
+
+        /* ── Fleet card image ────────────────────────── */
+        .fleet-img-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            transition: background 0.5s ease;
+        }
+        .fleet-group:hover .fleet-img-overlay { background: transparent; }
+        .fleet-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s ease;
+        }
+        .fleet-group:hover .fleet-img { transform: scale(1.1); }
+
+        /* ── Change-image button (per fleet card) ─────── */
+        .change-img-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            z-index: 20;
+            background: rgba(0, 0, 0, 0.72);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            color: #D4AF37;
+            border-radius: 6px;
+            padding: 5px 11px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.25s ease, transform 0.25s ease, background 0.2s, border-color 0.2s;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            white-space: nowrap;
+        }
+        .fleet-group:hover .change-img-btn { opacity: 1; transform: translateY(0); }
+        .change-img-btn:hover { background: #D4AF37; color: #000; border-color: #D4AF37; }
+
+        /* Flash animation when image swapped */
+        @keyframes imgSwapFlash {
+            0%   { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+        .img-swap-flash { animation: imgSwapFlash 0.4s ease-out forwards; }
+    </style>
+</head>
+<body class="font-serif antialiased selection:bg-gold selection:text-black" style="user-select: none;">
+
+    <!-- Ambient Cursor Glow -->
+    <div id="cursor-glow" class="fixed w-96 h-96 bg-gold rounded-full mix-blend-screen pointer-events-none z-0 -translate-x-1/2 -translate-y-1/2"
+         style="filter:blur(150px); opacity:0.10; transition:left 0.05s, top 0.05s;"></div>
+
+    <!-- ═══════════════════════════════════════════
+         NAVIGATION
+    ═══════════════════════════════════════════ -->
+    <nav id="navbar" class="fixed w-full z-50 glass-nav transition-all duration-300">
+
+        <!-- Top info bar -->
+        <div id="topbar" class="bg-black/60 border-b border-white/10 py-1.5 px-6 text-silver text-[11px] tracking-widest hidden">
+            <div class="max-w-7xl mx-auto flex justify-between items-center flex-wrap gap-1">
+                <div class="flex flex-wrap gap-x-6 gap-y-1">
+                    <span><i class="fas fa-map-marker-alt text-gold mr-1.5"></i><strong>Nairobi:</strong> Moi Avenue</span>
+                    <span><i class="fas fa-map-marker-alt text-gold mr-1.5"></i><strong>Mombasa:</strong> TOFIQ Building, NAIVAS Mwembe</span>
+                    <span><i class="fas fa-map-marker-alt text-gold mr-1.5"></i><strong>Kisumu:</strong> Star Complex, Ramogi Road</span>
+                </div>
+                <span><i class="fas fa-phone-alt text-gold mr-1.5"></i>Hotline: 0720 034272</span>
+            </div>
+        </div>
+
+        <!-- Main bar -->
+        <div class="max-w-7xl mx-auto flex justify-between items-center py-3 px-6">
+
+            <!-- Brand -->
+            <div class="flex items-center space-x-3">
+                <img src="joyrides.jpeg" alt="Joyride Universal Agency Logo"
+                     class="w-11 h-11 object-cover rounded-full border border-gold/40 shadow-md"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <!-- Fallback icon if no logo file -->
+                <div class="icon-circle glass-card w-11 h-11 rounded-full border border-gold/40 items-center justify-content-center text-gold text-xl hidden" style="display:none;">
+                    <i class="fas fa-car-side"></i>
+                </div>
+                <div class="flex flex-col leading-none">
+                    <span class="font-heading text-2xl md:text-3xl text-gold font-bold tracking-wider">Joyride</span>
+                    <span class="text-[9px] text-silver tracking-[0.2em] font-semibold uppercase">Universal Agency</span>
+                </div>
+            </div>
+
+            <!-- Desktop links -->
+            <div id="desktop-links" class="hidden md:flex space-x-8 text-sm font-semibold tracking-widest text-silver">
+                <a href="#home"     class="hover:text-gold transition">HOME</a>
+                <a href="#about"    class="hover:text-gold transition">ABOUT</a>
+                <a href="#services" class="hover:text-gold transition">SERVICES</a>
+                <a href="#fleet"    class="hover:text-gold transition">FLEET</a>
+                <a href="#contact"  class="hover:text-gold transition">CONTACT</a>
+            </div>
+
+            <a href="#book" id="book-btn-nav"
+               class="hidden md:inline-block border border-gold text-gold px-6 py-2 hover:bg-gold hover:text-black transition duration-300 font-semibold tracking-wider text-sm rounded-sm">
+                BOOK A RIDE
+            </a>
+
+            <!-- Hamburger -->
+            <button id="mobile-toggle" class="md:hidden text-gold text-2xl bg-transparent border-0 cursor-pointer p-1" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden bg-black/97 border-t border-gold/10 px-6 pb-6 pt-4 flex-col gap-3">
+            <a href="#home"     onclick="closeMobileMenu()" class="text-silver text-sm font-semibold tracking-widest py-1.5 hover:text-gold transition">HOME</a>
+            <a href="#about"    onclick="closeMobileMenu()" class="text-silver text-sm font-semibold tracking-widest py-1.5 hover:text-gold transition">ABOUT</a>
+            <a href="#services" onclick="closeMobileMenu()" class="text-silver text-sm font-semibold tracking-widest py-1.5 hover:text-gold transition">SERVICES</a>
+            <a href="#fleet"    onclick="closeMobileMenu()" class="text-silver text-sm font-semibold tracking-widest py-1.5 hover:text-gold transition">FLEET</a>
+            <a href="#contact"  onclick="closeMobileMenu()" class="text-silver text-sm font-semibold tracking-widest py-1.5 hover:text-gold transition">CONTACT</a>
+            <a href="#book"     onclick="closeMobileMenu()" class="bg-gold text-black text-center py-3 font-bold tracking-widest rounded-sm mt-2">BOOK A RIDE</a>
+        </div>
+    </nav>
+
+    <!-- Floating WhatsApp -->
+    <a href="https://wa.me/254720034272" target="_blank" rel="noopener"
+       class="fixed bottom-6 right-6 z-50 bg-green-500 text-white w-14 h-14 rounded-full flex items-center justify-center text-3xl shadow-[0_0_20px_rgba(34,197,94,0.4)] hover:scale-110 transition-transform">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- ═══════════════════════════════════════════
+         HERO
+    ═══════════════════════════════════════════ -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center pt-28 overflow-hidden">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+
+        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto gs-reveal">
+            <p class="font-script text-4xl md:text-5xl text-gold mb-4">Kenya's Elite Travel Network</p>
+            <h2 class="font-heading text-6xl md:text-8xl font-bold mb-6 tracking-wide text-white uppercase" style="text-shadow: 0 10px 30px rgba(0,0,0,0.8);">
+                JOYRIDE<br><span class="text-gradient">UNIVERSAL</span>
+            </h2>
+            <p class="font-serif text-lg md:text-xl text-silver mb-10 tracking-wide font-light max-w-2xl mx-auto">
+                Premium Car Hire &nbsp;&bull;&nbsp; Taxi Services &nbsp;&bull;&nbsp; Tours &amp; Travels &nbsp;&bull;&nbsp; Cross-Country Executive Transfers
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-6">
+                <a href="#book" class="bg-gold text-black px-8 py-4 font-bold tracking-widest hover:bg-white transition duration-300 rounded-sm">BOOK A RIDE</a>
+                <a href="tel:0720034272" class="border border-silver text-silver px-8 py-4 font-bold tracking-widest hover:border-gold hover:text-gold transition duration-300 rounded-sm">CALL NOW</a>
+            </div>
+
+            <!-- Stats -->
+            <div id="stats-grid" class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-20 border-t border-white/10 pt-10">
+                <div>
+                    <h3 class="text-3xl md:text-4xl font-bold text-gold mb-1">1000<span class="text-xl">+</span></h3>
+                    <p class="text-xs tracking-widest text-silver uppercase">Successful Trips</p>
+                </div>
+                <div>
+                    <h3 class="text-3xl md:text-4xl font-bold text-gold mb-1">24/7</h3>
+                    <p class="text-xs tracking-widest text-silver uppercase">Availability</p>
+                </div>
+                <div>
+                    <h3 class="text-3xl md:text-4xl font-bold text-gold mb-1">4.0<span class="text-xl text-yellow-400">★</span></h3>
+                    <p class="text-xs tracking-widest text-silver uppercase">Customer Rating</p>
+                </div>
+                <div>
+                    <h3 class="text-3xl md:text-4xl font-bold text-gold mb-1">3</h3>
+                    <p class="text-xs tracking-widest text-silver uppercase">Cities Covered</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         ABOUT
+    ═══════════════════════════════════════════ -->
+    <section id="about" class="py-24 relative z-10 px-6">
+        <div id="about-grid" class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+
+            <div class="gs-reveal-left relative">
+                <div class="absolute -top-10 -left-10 w-32 h-32 bg-gold opacity-10 rounded-full blur-2xl pointer-events-none"></div>
+                <h2 class="font-heading text-4xl md:text-5xl text-white mb-4 tracking-wider uppercase font-bold">About Joyride</h2>
+                <h3 class="font-script text-3xl text-gold mb-6">Your Journey, Our Passion</h3>
+                <p class="text-silver leading-relaxed mb-6 font-light">
+                    Joyride Universal Agency is a leading transport, tours, and luxury travel company dynamically operational across Kenya — with hubs in Kisumu, Nairobi, and Mombasa. We deliver professional taxi services, executive car rentals, airport transfers, corporate solutions, and bespoke tour packages.
+                </p>
+                <p class="text-silver leading-relaxed font-light">
+                    Operating 24 hours a day, we pair state-of-the-art vehicle management with rigorously trained professional drivers to ensure every journey — individual or corporate — is safe, comfortable, and world-class.
+                </p>
+                <div class="mt-8 flex flex-wrap gap-4">
+                    <div class="flex items-center gap-2 text-sm text-silver"><i class="fas fa-building text-gold"></i><span>Kisumu Head Office</span></div>
+                    <div class="flex items-center gap-2 text-sm text-silver"><i class="fas fa-building text-gold"></i><span>Nairobi Branch</span></div>
+                    <div class="flex items-center gap-2 text-sm text-silver"><i class="fas fa-building text-gold"></i><span>Mombasa Branch</span></div>
+                </div>
+            </div>
+
+            <div class="gs-reveal-right">
+                <div class="glass-card p-2 rounded-xl">
+                    <img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?q=80&w=2070&auto=format&fit=crop"
+                         alt="Luxury Travel Kenya"
+                         class="w-full rounded-lg filter grayscale hover:grayscale-0 transition duration-700">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         SERVICES
+    ═══════════════════════════════════════════ -->
+    <section id="services" class="py-24 relative z-10 bg-navy/20 px-6 border-y border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 gs-reveal">
+                <h2 class="font-heading text-4xl md:text-5xl text-white mb-2 tracking-wider uppercase font-bold">Our Services</h2>
+                <p class="font-script text-3xl text-gold">Luxury Journeys Begin Here</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="glass-card card-hover p-8">
+                    <i class="fas fa-car text-4xl text-gold mb-6 block"></i>
+                    <h3 class="text-xl font-bold mb-3 tracking-wide uppercase">Car Hire</h3>
+                    <p class="text-silver font-light text-sm leading-relaxed">Luxury and economy vehicle rentals for business, leisure, and personal travel — self-drive or chauffeured.</p>
+                </div>
+                <div class="glass-card card-hover p-8">
+                    <i class="fas fa-taxi text-4xl text-gold mb-6 block"></i>
+                    <h3 class="text-xl font-bold mb-3 tracking-wide uppercase">Taxi Services</h3>
+                    <p class="text-silver font-light text-sm leading-relaxed">Fast and reliable city transport available 24/7 throughout Kisumu, Nairobi, and Mombasa metro networks.</p>
+                </div>
+                <div class="glass-card card-hover p-8">
+                    <i class="fas fa-plane-arrival text-4xl text-gold mb-6 block"></i>
+                    <h3 class="text-xl font-bold mb-3 tracking-wide uppercase">Airport Transfers</h3>
+                    <p class="text-silver font-light text-sm leading-relaxed">Punctual pickups and drop-offs at JKIA Nairobi, Moi International Mombasa, and Kisumu International Airport.</p>
+                </div>
+                <div class="glass-card card-hover p-8">
+                    <i class="fas fa-map-marked-alt text-4xl text-gold mb-6 block"></i>
+                    <h3 class="text-xl font-bold mb-3 tracking-wide uppercase">Tours &amp; Travel</h3>
+                    <p class="text-silver font-light text-sm leading-relaxed">Customised Kenya tours — wildlife safaris, lakeside escapes, cultural heritage trails, and coastal getaways.</p>
+                </div>
+                <div class="glass-card card-hover p-8">
+                    <i class="fas fa-user-tie text-4xl text-gold mb-6 block"></i>
+                    <h3 class="text-xl font-bold mb-3 tracking-wide uppercase">Corporate Transport</h3>
+                    <p class="text-silver font-light text-sm leading-relaxed">Executive fleet solutions for business delegations, diplomatic teams, and multi-city corporate events.</p>
+                </div>
+                <div class="glass-card card-hover p-8">
+                    <i class="fas fa-id-card text-4xl text-gold mb-6 block"></i>
+                    <h3 class="text-xl font-bold mb-3 tracking-wide uppercase">Chauffeur Services</h3>
+                    <p class="text-silver font-light text-sm leading-relaxed">Professionally trained drivers offering top-tier discretion, safety, and local terrain expertise on every route.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         FLEET
+    ═══════════════════════════════════════════ -->
+    <section id="fleet" class="py-24 relative z-10 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 gs-reveal">
+                <h2 class="font-heading text-4xl md:text-5xl text-white mb-2 tracking-wider uppercase font-bold">Premium Fleet</h2>
+                <p class="font-script text-3xl text-gold">Ride Beyond Expectations</p>
+                <p class="text-sm text-silver mt-4 italic">*Placeholder images in use — upload real vehicle photos via the Admin panel below.</p>
+            </div>
+
+            <!-- Fleet renders via JS; GSAP stagger wired after render inside renderFleet() -->
+            <div id="fleet-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+
+            <!-- Admin toggle -->
+            <div class="mt-16 text-center gs-reveal">
+                <button onclick="toggleVehicleForm()"
+                        class="border-2 border-gold text-gold px-8 py-3 font-bold text-sm tracking-widest hover:bg-gold hover:text-black transition-all duration-300 rounded-sm uppercase">
+                    <i class="fas fa-plus-circle mr-2"></i>Add New Vehicle
+                </button>
+            </div>
+
+            <!-- Admin panel -->
+            <div id="add-vehicle-panel" class="hidden max-w-3xl mx-auto mt-8 glass-card border border-gold/20 p-8">
+                <h3 class="font-heading text-2xl text-center text-white mb-6 tracking-wide uppercase">Register Vehicle</h3>
+                <form id="fleet-admin-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="flex flex-col space-y-1">
+                        <label class="text-xs uppercase tracking-widest text-silver font-semibold">Vehicle Make / Model</label>
+                        <input type="text" id="admin-name" required placeholder="e.g., Toyota Prado J150" class="glass-input px-4 py-2.5 rounded-sm text-sm">
+                    </div>
+                    <div class="flex flex-col space-y-1">
+                        <label class="text-xs uppercase tracking-widest text-silver font-semibold">Variant / Edition</label>
+                        <input type="text" id="admin-type" required placeholder="e.g., 2017 Luxury Edition" class="glass-input px-4 py-2.5 rounded-sm text-sm">
+                    </div>
+                    <div class="flex flex-col space-y-1">
+                        <label class="text-xs uppercase tracking-widest text-silver font-semibold">Passenger Capacity</label>
+                        <input type="number" id="admin-pass" required placeholder="e.g., 7" min="1" max="60" class="glass-input px-4 py-2.5 rounded-sm text-sm">
+                    </div>
+                    <div class="flex flex-col space-y-1">
+                        <label class="text-xs uppercase tracking-widest text-silver font-semibold">Transmission</label>
+                        <select id="admin-auto" class="glass-input px-4 py-2.5 rounded-sm text-sm">
+                            <option value="true">Automatic</option>
+                            <option value="false">Manual</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col space-y-1">
+                        <label class="text-xs uppercase tracking-widest text-silver font-semibold">Climate Control</label>
+                        <select id="admin-ac" class="glass-input px-4 py-2.5 rounded-sm text-sm">
+                            <option value="true">Air Conditioned</option>
+                            <option value="false">Standard</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col space-y-1">
+                        <label class="text-xs uppercase tracking-widest text-silver font-semibold">Upload Photo</label>
+                        <input type="file" id="admin-img" accept="image/*"
+                               class="glass-input px-4 py-2 rounded-sm text-sm text-silver cursor-pointer
+                                      file:mr-4 file:py-1 file:px-4 file:rounded-sm file:border-0
+                                      file:text-xs file:font-bold file:tracking-wider file:uppercase
+                                      file:bg-gold file:text-black hover:file:bg-white transition-all">
+                    </div>
+                    <div class="md:col-span-2 pt-4">
+                        <button type="submit"
+                                class="w-full bg-gold text-black font-bold tracking-widest py-3.5 hover:bg-white transition-all duration-300 rounded-sm uppercase text-sm">
+                            Add to Fleet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         WHY CHOOSE US + TESTIMONIALS
+    ═══════════════════════════════════════════ -->
+    <section class="py-24 relative z-10 bg-navy/20 px-6 border-y border-white/5">
+        <div id="why-grid" class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16">
+
+            <!-- Why Choose Us -->
+            <div class="gs-reveal-left">
+                <h2 class="font-heading text-4xl text-white mb-8 tracking-wider uppercase font-bold">Why Choose Us</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="glass-card icon-circle p-4 flex items-center space-x-3 rounded-xl">
+                        <i class="fas fa-check-circle text-gold text-xl flex-shrink-0"></i>
+                        <span class="text-sm font-semibold tracking-wide text-silver">Available 24/7</span>
+                    </div>
+                    <div class="glass-card icon-circle p-4 flex items-center space-x-3 rounded-xl">
+                        <i class="fas fa-check-circle text-gold text-xl flex-shrink-0"></i>
+                        <span class="text-sm font-semibold tracking-wide text-silver">Professional Drivers</span>
+                    </div>
+                    <div class="glass-card icon-circle p-4 flex items-center space-x-3 rounded-xl">
+                        <i class="fas fa-check-circle text-gold text-xl flex-shrink-0"></i>
+                        <span class="text-sm font-semibold tracking-wide text-silver">Affordable Rates</span>
+                    </div>
+                    <div class="glass-card icon-circle p-4 flex items-center space-x-3 rounded-xl">
+                        <i class="fas fa-check-circle text-gold text-xl flex-shrink-0"></i>
+                        <span class="text-sm font-semibold tracking-wide text-silver">Safe &amp; Secure Travel</span>
+                    </div>
+                    <div class="glass-card icon-circle p-4 flex items-center space-x-3 rounded-xl">
+                        <i class="fas fa-check-circle text-gold text-xl flex-shrink-0"></i>
+                        <span class="text-sm font-semibold tracking-wide text-silver">Premium Fleet</span>
+                    </div>
+                    <div class="glass-card icon-circle p-4 flex items-center space-x-3 rounded-xl">
+                        <i class="fas fa-check-circle text-gold text-xl flex-shrink-0"></i>
+                        <span class="text-sm font-semibold tracking-wide text-silver">Fast Booking</span>
+                    </div>
+                    <div class="glass-card icon-circle p-4 flex items-center space-x-3 rounded-xl">
+                        <i class="fas fa-check-circle text-gold text-xl flex-shrink-0"></i>
+                        <span class="text-sm font-semibold tracking-wide text-silver">Airport Specialists</span>
+                    </div>
+                    <div class="glass-card icon-circle p-4 flex items-center space-x-3 rounded-xl">
+                        <i class="fas fa-check-circle text-gold text-xl flex-shrink-0"></i>
+                        <span class="text-sm font-semibold tracking-wide text-silver">Tourism Experts</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonials -->
+            <div class="gs-reveal-right flex flex-col justify-center">
+                <h2 class="font-heading text-4xl text-white mb-2 tracking-wider uppercase font-bold">Testimonials</h2>
+                <div class="flex items-center space-x-2 mb-8">
+                    <span class="text-gold text-xl">★★★★☆</span>
+                    <span class="text-silver text-sm">4.0 Rating &bull; Trusted Across Kenya</span>
+                </div>
+                <div class="space-y-6">
+                    <div class="glass-card p-6 relative rounded-2xl">
+                        <i class="fas fa-quote-left absolute top-4 right-6 text-3xl text-white/5"></i>
+                        <p class="text-lg font-light italic text-silver mb-4">"You're better."</p>
+                        <span class="text-gold font-bold tracking-wider uppercase text-sm">— Kevin Menya</span>
+                    </div>
+                    <div class="glass-card p-6 relative rounded-2xl">
+                        <i class="fas fa-quote-left absolute top-4 right-6 text-3xl text-white/5"></i>
+                        <p class="text-lg font-light italic text-silver mb-4">"Good job."</p>
+                        <span class="text-gold font-bold tracking-wider uppercase text-sm">— Paul Ndege</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         BOOKING
+    ═══════════════════════════════════════════ -->
+    <section id="book" class="py-24 relative z-10 px-6">
+        <div class="max-w-4xl mx-auto gs-reveal">
+            <div class="glass-card p-8 md:p-12 relative overflow-hidden rounded-2xl">
+                <div class="absolute -top-20 -right-20 w-64 h-64 bg-gold opacity-10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="text-center mb-10">
+                    <h2 class="font-heading text-4xl md:text-5xl text-white mb-2 tracking-wider uppercase font-bold">Reserve Your Ride</h2>
+                    <p class="font-script text-2xl text-gold">Fast, Secure, and Reliable</p>
+                </div>
+
+                <div id="booking-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+                    <div class="space-y-1">
+                        <label class="text-xs tracking-widest text-silver uppercase ml-1">Full Name *</label>
+                        <input type="text" id="book-name" class="glass-input px-4 py-3 rounded-sm" placeholder="John Doe">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs tracking-widest text-silver uppercase ml-1">Phone Number *</label>
+                        <input type="tel" id="book-phone" class="glass-input px-4 py-3 rounded-sm" placeholder="+254 7XX XXX XXX">
+                    </div>
+                    <div class="space-y-1 md:col-span-2">
+                        <label class="text-xs tracking-widest text-silver uppercase ml-1">Email Address</label>
+                        <input type="email" id="book-email" class="glass-input px-4 py-3 rounded-sm" placeholder="john@example.com">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs tracking-widest text-silver uppercase ml-1">Pickup Location *</label>
+                        <input type="text" id="book-pickup" class="glass-input px-4 py-3 rounded-sm" placeholder="E.g. Jomo Kenyatta Airport">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs tracking-widest text-silver uppercase ml-1">Destination *</label>
+                        <input type="text" id="book-dest" class="glass-input px-4 py-3 rounded-sm" placeholder="E.g. Star Complex, Kisumu">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs tracking-widest text-silver uppercase ml-1">Service Type</label>
+                        <select id="book-service" class="glass-input px-4 py-3 rounded-sm text-silver">
+                            <option>Airport Transfer</option>
+                            <option>Taxi Service</option>
+                            <option>Car Hire</option>
+                            <option>Corporate Transport</option>
+                            <option>Tour Package</option>
+                            <option>Chauffeur Service</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs tracking-widest text-silver uppercase ml-1">Vehicle Preference</label>
+                        <select id="book-vehicle" class="glass-input px-4 py-3 rounded-sm text-silver">
+                            <option>Toyota Land Cruiser 200 (V8ZX)</option>
+                            <option>Land Cruiser Prado J150</option>
+                            <option>Toyota Alphard Vellfire</option>
+                            <option>Toyota Vanguard SUV</option>
+                            <option>Mazda CX-5</option>
+                            <option>Toyota Harrier</option>
+                            <option>Toyota RAV4 2WD</option>
+                            <option>Toyota HiAce (14-Seater)</option>
+                            <option>Mitsubishi Fuso Rosa (28-Seater)</option>
+                            <option>Any Available Economy Sedan</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1 md:col-span-2">
+                        <label class="text-xs tracking-widest text-silver uppercase ml-1">Travel Date &amp; Time</label>
+                        <input type="datetime-local" id="book-datetime" class="glass-input px-4 py-3 rounded-sm text-silver bg-black/50">
+                    </div>
+                    <div class="space-y-1 md:col-span-2">
+                        <label class="text-xs tracking-widest text-silver uppercase ml-1">Additional Notes</label>
+                        <textarea id="book-notes" class="glass-input px-4 py-3 rounded-sm h-24 resize-none" placeholder="Special requirements, number of passengers, luggage details, etc."></textarea>
+                    </div>
+                    <button type="button" onclick="sendWhatsAppBooking()"
+                            class="md:col-span-2 bg-gold text-black font-bold tracking-widest py-4 mt-4 hover:bg-white transition duration-300 rounded-sm uppercase text-lg shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)] flex items-center justify-center gap-3">
+                        <i class="fab fa-whatsapp text-2xl"></i> Book My Ride on WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         CONTACT
+    ═══════════════════════════════════════════ -->
+    <section id="contact" class="py-24 relative z-10 px-6 border-t border-white/5 bg-black">
+        <div id="contact-grid" class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16">
+
+            <div class="gs-reveal-left">
+                <h2 class="font-heading text-4xl text-white mb-2 tracking-wider uppercase font-bold">Get In Touch</h2>
+                <p class="text-silver mb-10 font-light">We are available 24/7 across our three service locations. Reach out for bookings, inquiries, or corporate partnerships.</p>
+
+                <div class="space-y-8">
+                    <!-- Address -->
+                    <div class="flex items-start space-x-4">
+                        <div class="icon-circle glass-card w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center text-gold border border-gold/30">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-3">Our Offices</h4>
+                            <ul class="text-silver text-sm font-light space-y-3 leading-relaxed">
+                                <li><strong class="text-gold uppercase tracking-wider text-xs block">Kisumu — Head Office</strong>Star Complex, Ramogi Road, Kisumu</li>
+                                <li><strong class="text-gold uppercase tracking-wider text-xs block">Nairobi Branch</strong>Moi Avenue, Nairobi CBD</li>
+                                <li><strong class="text-gold uppercase tracking-wider text-xs block">Mombasa Branch</strong>TOFIQ Building, NAIVAS Mwembe, Mombasa</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Phone -->
+                    <div class="flex items-start space-x-4">
+                        <div class="icon-circle glass-card w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center text-gold border border-gold/30">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-1">Call / WhatsApp</h4>
+                            <a href="tel:0720034272" class="text-gold text-lg tracking-widest hover:text-white transition">0720 034272</a>
+                        </div>
+                    </div>
+                    <!-- Hours -->
+                    <div class="flex items-start space-x-4">
+                        <div class="icon-circle glass-card w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center text-gold border border-gold/30">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-1">Operating Hours</h4>
+                            <p class="text-silver text-sm font-light">Open 24 Hours — 7 Days a Week</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gs-reveal-right h-96 lg:h-auto glass-card overflow-hidden p-2 rounded-2xl">
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.814980637151!2d34.7679!3d-0.0917!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182aa4d4!2sKisumu%2C%20Kenya!5e0!3m2!1sen!2s!4v1680000000000!5m2!1sen!2s"
+                    width="100%" height="100%" style="border:0; border-radius:0.5rem;" allowfullscreen="" loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade" title="Joyride Kisumu Office Location">
+                </iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         FOOTER
+    ═══════════════════════════════════════════ -->
+    <footer class="bg-[#050A0F] py-16 relative z-10 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+
+            <!-- Brand -->
+            <div>
+                <div class="flex items-center space-x-3 mb-6">
+                    <img src="joyrides.jpeg" alt="Joyride Logo"
+                         class="w-10 h-10 object-cover rounded-full border border-gold/40"
+                         onerror="this.style.display='none';">
+                    <div>
+                        <div class="font-heading text-xl text-gold font-bold tracking-wider uppercase leading-none">JOYRIDE</div>
+                        <div class="text-[9px] text-silver tracking-[0.2em] uppercase">Universal Agency</div>
+                    </div>
+                </div>
+                <p class="text-silver text-sm font-light leading-relaxed mb-6">Premium transportation solutions across Kisumu, Nairobi, and Mombasa. Safe, reliable, and luxurious every time.</p>
+                <div class="flex space-x-3">
+                    <a href="#" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-silver hover:text-gold hover:border-gold transition"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-silver hover:text-gold hover:border-gold transition"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-silver hover:text-gold hover:border-gold transition"><i class="fab fa-tiktok"></i></a>
+                    <a href="https://wa.me/254720034272" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-silver hover:text-gold hover:border-gold transition"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div>
+                <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-6">Quick Links</h4>
+                <ul class="space-y-3 text-silver text-sm font-light">
+                    <li><a href="#home"    class="hover:text-gold transition">Home</a></li>
+                    <li><a href="#about"   class="hover:text-gold transition">About Us</a></li>
+                    <li><a href="#fleet"   class="hover:text-gold transition">Our Fleet</a></li>
+                    <li><a href="#book"    class="hover:text-gold transition">Book a Ride</a></li>
+                    <li><a href="#contact" class="hover:text-gold transition">Contact</a></li>
+                </ul>
+            </div>
+
+            <!-- Services -->
+            <div>
+                <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-6">Services</h4>
+                <ul class="space-y-3 text-silver text-sm font-light">
+                    <li><a href="#services" class="hover:text-gold transition">Car Hire</a></li>
+                    <li><a href="#services" class="hover:text-gold transition">Taxi Services</a></li>
+                    <li><a href="#services" class="hover:text-gold transition">Airport Transfers</a></li>
+                    <li><a href="#services" class="hover:text-gold transition">Tours &amp; Travel</a></li>
+                    <li><a href="#services" class="hover:text-gold transition">Corporate Transport</a></li>
+                </ul>
+            </div>
+
+            <!-- Newsletter -->
+            <div>
+                <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-6">Newsletter</h4>
+                <p class="text-silver text-sm font-light mb-4">Get exclusive offers and travel updates.</p>
+                <div class="flex">
+                    <input type="email" id="newsletter-email" placeholder="Your email address"
+                           class="glass-input px-4 py-2.5 text-sm rounded-l-sm border-r-0">
+                    <button onclick="subscribeNewsletter()"
+                            class="bg-gold text-black px-4 py-2 font-bold rounded-r-sm hover:bg-white transition flex-shrink-0">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 pt-8 border-t border-white/10 text-center flex flex-col items-center gap-3">
+            <p class="font-script text-2xl text-gold">"Every Journey Deserves First-Class Service."</p>
+            <p class="text-white/30 text-xs tracking-widest uppercase">&copy; 2026 Joyride Universal Agency. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════
+         JAVASCRIPT
+    ═══════════════════════════════════════════ -->
+    <script>
+        'use strict';
+
+        /* ── Responsive layout helpers ──────────────── */
+        function applyResponsive() {
+            const w = window.innerWidth;
+            const isDesktop = w >= 768;
+
+            // Top info bar — visible on desktop
+            document.getElementById('topbar').style.display = isDesktop ? 'block' : 'none';
+
+            // Hamburger — hidden on desktop; close menu if resizing up
+            document.getElementById('mobile-toggle').style.display = isDesktop ? 'none' : 'block';
+            if (isDesktop) {
+                const m = document.getElementById('mobile-menu');
+                m.classList.add('hidden');
+                m.style.display = '';
+            }
+        }
+        applyResponsive();
+        window.addEventListener('resize', applyResponsive);
+
+        /* ── Mobile menu ──────────────────────────── */
+        document.getElementById('mobile-toggle').addEventListener('click', function () {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+            // Sync the flex display so the column layout shows when visible
+            menu.style.display = menu.classList.contains('hidden') ? '' : 'flex';
+        });
+
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.add('hidden');
+            menu.style.display = '';
+        }
+
+        /* ── Sticky navbar ────────────────────────── */
+        window.addEventListener('scroll', function () {
+            const nav = document.getElementById('navbar');
+            nav.style.background = window.scrollY > 50
+                ? 'rgba(0,0,0,0.96)'
+                : 'rgba(0,0,0,0.80)';
+        });
+
+        /* ── Cursor glow ──────────────────────────── */
+        const cursorGlow = document.getElementById('cursor-glow');
+        document.addEventListener('mousemove', function (e) {
+            cursorGlow.style.left = e.clientX + 'px';
+            cursorGlow.style.top  = e.clientY + 'px';
+        });
+
+        /* ── Fleet data ───────────────────────────── */
+        const fleet = [
+            { name: "Toyota Axio E160",       type: "2019 Model",             pass: 5,  auto: true,  ac: true, img: "https://images.unsplash.com/photo-1617788138017-80ad40651399?q=80&w=2070&auto=format&fit=crop" },
+            { name: "Toyota Fielder",          type: "Corolla Station Wagon",  pass: 5,  auto: true,  ac: true, img: "https://images.unsplash.com/photo-1506015391300-4802dc74de2e?q=80&w=2070&auto=format&fit=crop" },
+            { name: "Toyota Corolla E160",     type: "11th Gen Series",        pass: 5,  auto: true,  ac: true, img: "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?q=80&w=2070&auto=format&fit=crop" },
+            { name: "Toyota RAV4 2WD",         type: "2.4L — 2012 Model",     pass: 5,  auto: true,  ac: true, img: "https://images.unsplash.com/photo-1621007947382-cc34cf866f5a?q=80&w=2070&auto=format&fit=crop" },
+            { name: "Toyota Harrier",          type: "2019 Model",             pass: 5,  auto: true,  ac: true, img: "https://images.unsplash.com/photo-1563720223185-11003d516935?q=80&w=2070&auto=format&fit=crop" },
+            { name: "Toyota Vanguard SUV",     type: "2013 — 170HP Edition",  pass: 7,  auto: true,  ac: true, img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?q=80&w=2070&auto=format&fit=crop" },
+            { name: "Toyota Alphard Vellfire", type: "2021 Luxury Model",      pass: 7,  auto: true,  ac: true, img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=2070&auto=format&fit=crop" },
+            { name: "Mazda CX-5",              type: "Compact Crossover 2021", pass: 5,  auto: true,  ac: true, img: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?q=80&w=2070&auto=format&fit=crop" },
+            { name: "Land Cruiser Prado",      type: "J150 Series — 2017",    pass: 7,  auto: true,  ac: true, img: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?q=80&w=2070&auto=format&fit=crop" },
+            { name: "Toyota Land Cruiser 200", type: "V8ZX Series — 2017",    pass: 8,  auto: true,  ac: true, img: "https://images.unsplash.com/photo-1542282088-fe8426682b8f?q=80&w=2070&auto=format&fit=crop" },
+            { name: "Toyota HiAce H200",       type: "14-Seat Passenger Van",  pass: 14, auto: true,  ac: true, img: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=80&w=2070&auto=format&fit=crop" },
+            { name: "Mitsubishi Fuso Rosa",    type: "28-Seat Minibus",        pass: 28, auto: false, ac: true, img: "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?q=80&w=2070&auto=format&fit=crop" }
+        ];
+
+        /* ── renderFleet() — wires GSAP stagger AFTER DOM injection ── */
+        function renderFleet() {
+            const container = document.getElementById('fleet-container');
+            if (!container) return;
+
+            container.innerHTML = fleet.map(function (car, idx) {
+                return (
+                    '<div class="glass-card card-hover fleet-group overflow-hidden gs-stagger" data-fleet-idx="' + idx + '">' +
+
+                        /* Image area */
+                        '<div class="h-56 overflow-hidden relative bg-black">' +
+                            '<div class="fleet-img-overlay"></div>' +
+                            '<img id="fleet-img-' + idx + '" src="' + car.img + '" alt="' + car.name + '" class="fleet-img" loading="lazy">' +
+
+                            /* Per-card change-image button */
+                            '<button class="change-img-btn" onclick="triggerImgPicker(' + idx + ')" title="Change photo">' +
+                                '<i class="fas fa-camera"></i> Change Photo' +
+                            '</button>' +
+
+                            /* Hidden file input */
+                            '<input type="file" id="img-input-' + idx + '" accept="image/*" style="display:none;" onchange="swapCarImage(' + idx + ', this)">' +
+                        '</div>' +
+
+                        /* Card body */
+                        '<div class="p-6">' +
+                            '<h3 class="font-heading text-2xl font-bold mb-1 tracking-wide uppercase">' + car.name + '</h3>' +
+                            '<p class="text-gold text-xs tracking-widest mb-4 uppercase font-semibold">' + car.type + '</p>' +
+
+                            '<div class="grid grid-cols-2 gap-y-2 text-sm text-silver mb-6">' +
+                                '<div class="flex items-center gap-2"><i class="fas fa-users text-gold w-5"></i>' + car.pass + ' Seats</div>' +
+                                '<div class="flex items-center gap-2"><i class="fas fa-snowflake text-gold w-5"></i>' + (car.ac ? 'A/C' : 'No A/C') + '</div>' +
+                                '<div class="flex items-center gap-2"><i class="fas fa-cogs text-gold w-5"></i>' + (car.auto ? 'Automatic' : 'Manual') + '</div>' +
+                                '<div class="flex items-center gap-2"><i class="fas fa-tag text-gold w-5"></i>Premium Rate</div>' +
+                            '</div>' +
+
+                            '<a href="#book" class="block text-center border border-white/20 py-2 hover:bg-gold hover:border-gold hover:text-black transition duration-300 rounded font-semibold tracking-wider text-sm uppercase">Book Now</a>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }).join('');
+
+            /* Wire GSAP stagger after cards are in the DOM */
+            if (typeof gsap !== 'undefined') {
+                gsap.utils.toArray('.gs-stagger').forEach(function (el, i) {
+                    gsap.from(el, {
+                        scrollTrigger: { trigger: el.parentElement, start: 'top 85%' },
+                        y: 30, opacity: 0, duration: 0.8,
+                        delay: (i % 3) * 0.15,
+                        ease: 'power2.out'
+                    });
+                });
+            }
+        }
+
+        /* ── Open file picker for specific fleet card ── */
+        function triggerImgPicker(idx) {
+            var input = document.getElementById('img-input-' + idx);
+            if (input) input.click();
+        }
+
+        /* ── Swap car image when file selected ────────── */
+        function swapCarImage(idx, inputEl) {
+            if (!inputEl.files || !inputEl.files[0]) return;
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                fleet[idx].img = ev.target.result;
+                var imgEl = document.getElementById('fleet-img-' + idx);
+                if (imgEl) {
+                    imgEl.src = ev.target.result;
+                    imgEl.classList.remove('img-swap-flash');
+                    void imgEl.offsetWidth; // force reflow
+                    imgEl.classList.add('img-swap-flash');
+                }
+                inputEl.value = '';
+            };
+            reader.readAsDataURL(inputEl.files[0]);
+        }
+
+        /* ── Admin panel toggle ────────────────────────── */
+        function toggleVehicleForm() {
+            const panel = document.getElementById('add-vehicle-panel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                setTimeout(function () {
+                    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 50);
+            }
+        }
+
+        /* ── Admin form submission ─────────────────────── */
+        document.getElementById('fleet-admin-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const name      = document.getElementById('admin-name').value.trim();
+            const type      = document.getElementById('admin-type').value.trim();
+            const pass      = parseInt(document.getElementById('admin-pass').value, 10) || 5;
+            const isAuto    = document.getElementById('admin-auto').value === 'true';
+            const hasAc     = document.getElementById('admin-ac').value === 'true';
+            const fileInput = document.getElementById('admin-img');
+            const fallback  = 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?q=80&w=2070&auto=format&fit=crop';
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    fleet.push({ name, type, pass, auto: isAuto, ac: hasAc, img: ev.target.result });
+                    renderFleet();
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                fleet.push({ name, type, pass, auto: isAuto, ac: hasAc, img: fallback });
+                renderFleet();
+            }
+            this.reset();
+            toggleVehicleForm();
+        });
+
+        /* ── WhatsApp booking — properly URL-encoded ───── */
+        function sendWhatsAppBooking() {
+            const name     = document.getElementById('book-name').value.trim();
+            const phone    = document.getElementById('book-phone').value.trim();
+            const email    = document.getElementById('book-email').value.trim();
+            const pickup   = document.getElementById('book-pickup').value.trim();
+            const dest     = document.getElementById('book-dest').value.trim();
+            const service  = document.getElementById('book-service').value;
+            const vehicle  = document.getElementById('book-vehicle').value;
+            const datetime = document.getElementById('book-datetime').value;
+            const notes    = document.getElementById('book-notes').value.trim();
+
+            if (!name || !phone || !pickup || !dest) {
+                alert('Please fill in your Name, Phone Number, Pickup Location, and Destination.');
+                return;
+            }
+
+            const lines = [
+                '*NEW BOOKING - JOYRIDE UNIVERSAL AGENCY*',
+                '',
+                '*Name:*        ' + name,
+                '*Phone:*       ' + phone,
+                '*Email:*       ' + (email || 'Not provided'),
+                '*Pickup:*      ' + pickup,
+                '*Destination:* ' + dest,
+                '*Service:*     ' + service,
+                '*Vehicle:*     ' + vehicle,
+                '*Date & Time:* ' + (datetime || 'ASAP'),
+                '*Notes:*       ' + (notes || 'None')
+            ];
+            window.open('https://wa.me/254720034272?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+        }
+
+        /* ── Newsletter subscribe (placeholder) ─────────── */
+        function subscribeNewsletter() {
+            const email = document.getElementById('newsletter-email').value.trim();
+            if (!email || !email.includes('@')) {
+                alert('Please enter a valid email address.');
+                return;
+            }
+            alert("Thank you for subscribing! We'll keep you updated.");
+            document.getElementById('newsletter-email').value = '';
+        }
+
+        /* ── GSAP animations ─────────────────────────────── */
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.from('.hero-bg', { scale: 1.08, duration: 2.2, ease: 'power2.out' });
+
+        gsap.from('.gs-reveal', {
+            y: 50, opacity: 0, duration: 1,
+            stagger: 0.2, ease: 'power3.out', delay: 0.25
+        });
+
+        gsap.utils.toArray('.gs-reveal-left').forEach(function (el) {
+            gsap.from(el, {
+                scrollTrigger: { trigger: el, start: 'top 80%' },
+                x: -50, opacity: 0, duration: 1, ease: 'power3.out'
+            });
+        });
+
+        gsap.utils.toArray('.gs-reveal-right').forEach(function (el) {
+            gsap.from(el, {
+                scrollTrigger: { trigger: el, start: 'top 80%' },
+                x: 50, opacity: 0, duration: 1, ease: 'power3.out'
+            });
+        });
+
+        /* renderFleet FIRST — it wires its own GSAP stagger internally */
+        renderFleet();
+    </script>
+</body>
+</html>
